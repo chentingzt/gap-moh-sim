@@ -107,9 +107,7 @@ requirements.txt        numpy / matplotlib / pytest
 > replacements for the withdrawn “unnecessary handover” row; `13` produced the
 > distribution (mean / p05 / min) behind the target-link-elevation row, under
 > both readings of “the handover target's elevation”. Their committed outputs
-> are `results/rb_probe/` and `results/target_elev/` respectively. Note that
-> `12`'s docstring and console strings are in Chinese, unlike the rest of the
-> tree — it is published as written rather than translated.
+> are `results/rb_probe/` and `results/target_elev/` respectively.
 
 ---
 
@@ -137,6 +135,13 @@ Two caveats about the committed artefacts, stated rather than silently cleaned:
    however, are self-contained.
 
 ---
+
+> **Table numbering.** Throughout this repository, "Table 7" means the
+> handover-performance table — **表 7 (切换性能)** in the Chinese manuscript and
+> **TABLE 8 (Handover Performance)** in the English manuscript. The repository is
+> anchored to the Chinese manuscript's numbering (provenance comments cite Chinese
+> line numbers such as `CN:232-238`); the two manuscripts number their tables
+> differently, so the same table is TABLE 8 in the English text.
 
 ## Three inviolable rules
 

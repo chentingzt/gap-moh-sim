@@ -1,21 +1,27 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""R-B 探针：为「非必要切换」找一个**非退化**的替代比较量。
+"""R-B probe: find a **non-degenerate** replacement for the "unnecessary handover" row.
 
-WHY. 复审 C-4 判定表 7 的「非必要切换」行退化：六方案 100/100/100/95.35/0/0，
-5/6 落在端点、端点值跨种子零方差 —— 与被删除的「时序可行性成功率」行同病。
+WHY. Review item C-4 judged the paper "unnecessary handover" row (Table 7) to be
+degenerate: across the six schemes it read 100/100/100/95.35/0/0, with 5/6 sitting at
+the endpoints and zero cross-seed variance at those endpoints -- the same defect as
+the withdrawn "timing-feasibility success rate" row.
 
-根因是**结构性**的：该量把「发起切换时服务链路相对雨衰服务下限的余量」二值化
-（> 16.67° 记非必要）。GBPT 按定义在边界触发 ⇒ 服务链路恰好降到下限 ⇒ 恒 0；
-门限式方案的门限远高于下限 ⇒ 恒 100%。**任何同构的二值化都救不回来**，因为
-触发时机是各方案规则里写死的。
+The cause is **structural**: the quantity binarizes "the serving-link margin above the
+rain-fade service floor at the instant the handover is triggered" (> 16.67 deg counts
+as unnecessary). GBPT by definition triggers at the boundary, so the serving link is
+exactly at the floor and the reading is identically 0; threshold-based schemes have
+thresholds far above the floor, so they are identically 100%. No isomorphic
+binarization can rescue this, because the trigger instant is hard-wired into each
+scheme rule.
 
-所以本探针同时评估几个**非二值、且不是任何方案目标函数**的候选量，报告各方案
-之间的极差与端点占比，供选择。本脚本只做测量，不改任何稿件、不调参。
+This probe therefore evaluates several non-binary candidates that are not any scheme
+objective function, and reports the cross-scheme span and endpoint share of each, for
+selection. It only measures; it edits no manuscript text and tunes no parameter.
 
     python scripts/12_probe_rb.py --terminals 20 --horizon 1800 --seeds 0,1,2
 
-产出 results/rb_probe/rb_probe.json 与一张控制台表。
+Writes results/rb_probe/rb_probe.json and prints a console table.
 """
 
 import argparse
@@ -46,9 +52,9 @@ TABLE7_DT_EXEC_MS = {
 }
 DT_HO_EXTRA_MS = 2.0
 
-# 雨衰服务下限的仰角（°），由 12 dB 余量反解，见 results/new_metrics。
+# Elevation of the rain-fade service floor (deg), inverted from the 12 dB margin; see results/new_metrics.
 SERVICE_FLOOR_DEG = 16.667509547656717
-# 与之配套的隐含雨强（mm/h）
+# The implied rain rate (mm/h) that goes with it
 IMPLIED_RATE = 7.644228019779442
 
 
@@ -62,7 +68,7 @@ def make_terminals(n, cfg, seed):
 
 
 def _degeneracy(vals):
-    """端点占比：取值落在 [0,0.5] 或 [99.5,100] 的方案比例（百分比量）。"""
+    """Endpoint share: fraction of schemes whose value lands in [0, 0.5] or [99.5, 100] (a percentage)."""
     n = len(vals)
     at_end = sum(1 for v in vals if v <= 0.5 or v >= 99.5)
     return at_end / n if n else float("nan")
@@ -74,7 +80,7 @@ def _spread(vals):
 
 
 def metrics_for(events, traces):
-    """一个方案的全部候选量。events 为该方案全部终端的切换事件。"""
+    """All candidate quantities for one scheme; events holds the handover events of that scheme across all terminals."""
     if not events:
         return None
     ev = sorted(events, key=lambda e: e.t_init)
@@ -86,27 +92,27 @@ def metrics_for(events, traces):
 
     out = {}
 
-    # ---- 现口径（预期退化）：发起时服务仰角 > 服务下限 ----
+    # ---- Current reading (expected degenerate): serving elevation > service floor at trigger ----
     out["m3_elev_share_pct"] = float(np.mean(serv_elev > SERVICE_FLOOR_DEG) * 100)
 
-    # ---- 按剩余可见时间 ----
+    # ---- By remaining visibility time ----
     for t in (30.0, 60.0, 120.0):
         out["m3_time_ge_%ds_pct" % int(t)] = float(np.mean(budget >= t) * 100)
 
-    # ---- 连续量：发起时服务链路的几何余量 ----
+    # ---- Continuous: geometric margin of the serving link at trigger ----
     out["serving_margin_median_deg"] = float(np.median(serv_elev)
                                              - SERVICE_FLOOR_DEG)
     out["serving_margin_p05_deg"] = float(np.percentile(serv_elev, 5)
                                           - SERVICE_FLOOR_DEG)
 
-    # ---- 后悔率：把更长的链路换成更短的 ----
+    # ---- Regret rate: trading a longer link for a shorter one ----
     out["regret_pct"] = float(np.mean(tremain < budget) * 100)
 
-    # ---- 目标驻留（连续）----
+    # ---- Target dwell (continuous)----
     out["target_dwell_median_s"] = float(np.median(tremain))
     out["target_dwell_p05_s"] = float(np.percentile(tremain, 5))
 
-    # ---- 乒乓：同一条终端上两次切换相隔 < T ----
+    # ---- Ping-pong: two handovers on the same terminal less than T apart ----
     for T in (60.0, 120.0):
         gaps = []
         for tr in traces:
@@ -116,7 +122,7 @@ def metrics_for(events, traces):
         out["pingpong_lt_%ds_pct" % int(T)] = (
             float(np.mean(gaps < T) * 100) if gaps.size else float("nan"))
 
-    # ---- 代价侧：服务链路最坏质量（连续、非退化）----
+    # ---- Cost side: worst serving-link quality (continuous, non-degenerate)----
     snr_all, elev_all = [], []
     for tr in traces:
         if tr.serving_trace is None:
@@ -179,7 +185,7 @@ def main():
         print("seed %d done  elapsed %.0f s" % (seed, time.time() - t0),
               flush=True)
 
-    # ---- 聚合：跨种子均值 + 方案间极差 + 端点占比 ----
+    # ---- Aggregation: cross-seed mean + cross-scheme span + endpoint share ----
     fields = sorted({k for s in per_seed.values() for v in s.values()
                      if v for k in v})
     agg = {}
@@ -192,15 +198,15 @@ def main():
             agg[key][f] = float(np.mean(vals)) if vals else float("nan")
 
     lines = []
-    lines.append("R-B 候选比较量探针  M=%d  horizon=%.0f s  seeds=%s"
+    lines.append("R-B candidate-quantity probe  M=%d  horizon=%.0f s  seeds=%s"
                  % (args.terminals, args.horizon, seeds))
-    lines.append("（数值为跨种子均值；极差=方案间 max-min；端点=落在 0/100 "
-                 "两端的方案占比）")
+    lines.append("(values are cross-seed means; span = cross-scheme max-min; endpoint = share of schemes at the 0/100 "
+                 "ends)")
     lines.append("")
-    hdr = "%-26s" % "候选量"
+    hdr = "%-26s" % "candidate"
     for key in REPORT_ORDER:
         hdr += "%14s" % SCHEMES[key].label[:12]
-    hdr += "%10s%8s" % ("极差", "端点")
+    hdr += "%10s%8s" % ("span", "endpoint")
     lines.append(hdr)
     lines.append("-" * len(hdr))
     for f in fields:
