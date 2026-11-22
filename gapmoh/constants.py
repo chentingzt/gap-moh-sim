@@ -82,10 +82,11 @@ class Scenario:
 
     # ---- timing ---------------------------------------------------------
     dt_dec_s: float = 0.1           # [SPEC EN:1029]  decision interval 100 ms
-    dt_ho_s: float = 10.0e-3        # [SPEC EN:685-692] GAP-MOH
-                                    #   (search 1 + sync 5 + auth 2 + margin 2 ms)
-                                    #   NOTE: CN:140 uses 5.2 ms; we follow EN.
-    dt_margin_s: float = 2.0e-3     # [SPEC EN:685-692]
+    dt_ho_s: float = 5.2e-3         # [SPEC EN:685-692] GAP-MOH: execution 3.2 + margin 2 ms
+                                    #   NOTE: legacy default was 10 ms (search+sync+auth+margin);
+                                    #   the evaluation scripts pass dt_exec + 2 ms explicitly,
+                                    #   so this field is a documentation anchor, not a live input.
+    dt_margin_s: float = 2.0e-3     # [SPEC EN:685-692] margin added to each scheme's dt_exec
 
     # ---- reward thresholds ----------------------------------------------
     snr_min_db: float = 10.0        # [SPEC CN:90 / EN:381-389]
