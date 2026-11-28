@@ -42,3 +42,11 @@ _patch_08.py
 
 # ---- Local run leftovers ---------------------------------------------------
 *.tmp
+
+# ---- Deliberately unpublished run artefacts --------------------------------
+# results/rb_probe_smoke/ is a reduced-scale smoke run of 12_probe_rb.py; the
+# committed full run is results/rb_probe/. results/target_elev_stdout.txt is an
+# empty stdout capture (note the malformed path-derived filename). Neither is
+# part of the released tree.
+results/rb_probe_smoke/
+results/target_elev_stdout.txt

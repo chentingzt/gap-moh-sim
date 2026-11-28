@@ -121,7 +121,9 @@ are shipped or required — which is why `skyfield`/`sgp4` are not dependencies
 (deviation D1, in the authors' provenance record).
 
 **Outputs** live under `results/`. Each run writes a JSON result file plus a
-human-readable `*_log.txt`. These are committed as run artefacts.
+human-readable `*_log.txt`. These are committed as run artefacts. The mapping
+from each result artefact to the manuscript table it reproduces is in
+[RESULTS.md](RESULTS.md).
 
 Two caveats about the committed artefacts, stated rather than silently cleaned:
 
