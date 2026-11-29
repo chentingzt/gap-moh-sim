@@ -143,7 +143,7 @@ pytest>=8.0
 
 稿件修订中：
 
-> *GAP-MOH: Grid-Boundary Proactive Handover for Asia-Pacific Maritime LEO
+> *GAP-MOH: Grid-Aware Proactive Multi-Orbit Handover for Asia-Pacific Maritime LEO
 > Satellite Networks* —— 作者与单位待定稿。
 
 请引用论文，而非本仓库。

@@ -215,7 +215,7 @@ Python 3.10+ is assumed (uses `dataclasses`, `pathlib`, PEP 604 unions).
 
 Manuscript under revision:
 
-> *GAP-MOH: Grid-Boundary Proactive Handover for Asia-Pacific Maritime LEO
+> *GAP-MOH: Grid-Aware Proactive Multi-Orbit Handover for Asia-Pacific Maritime LEO
 > Satellite Networks* — author list and affiliations pending finalisation.
 
 Please cite the paper, not this repository.
